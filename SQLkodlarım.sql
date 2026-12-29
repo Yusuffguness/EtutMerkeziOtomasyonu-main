@@ -96,3 +96,103 @@ INSERT INTO Tahsilatlar (KayitID, OdenenTutar, OdemeTarihi)
 VALUES 
 (1, 20000.00, GETDATE());
 GO
+
+--SİLİNMİŞ ÖĞRENCİLER TABLOSU
+CREATE TABLE SilinmisOgrenciler (
+    SilinmisID INT IDENTITY(1,1) PRIMARY KEY,
+    OgrenciID INT NOT NULL,
+    TcKimlikNo CHAR(11) NOT NULL,
+    Ad NVARCHAR(50) NOT NULL,
+    Soyad NVARCHAR(50) NOT NULL,
+    DogumTarihi DATE NULL,
+    VeliID INT NOT NULL,
+    SilinmeTarihi DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+
+--CHECK KISITLAMALARI
+ALTER TABLE Siniflar ADD CONSTRAINT CK_Sinif_Kapasite CHECK (Kapasite > 0);
+ALTER TABLE Kayitlar ADD CONSTRAINT CK_Kayit_ToplamUcret CHECK (ToplamUcret > 0);
+ALTER TABLE Tahsilatlar ADD CONSTRAINT CK_Tahsilat_OdenenTutar CHECK (OdenenTutar > 0);
+GO
+
+--INDEXLER
+CREATE INDEX IX_Ogrenciler_AdSoyad ON Ogrenciler (Ad, Soyad);
+CREATE INDEX IX_Kayitlar_KayitTarihi ON Kayitlar (KayitTarihi);
+GO
+
+--TRIGGERLAR
+CREATE TRIGGER trg_OgrenciSilinince ON Ogrenciler
+FOR DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO SilinmisOgrenciler (OgrenciID, TcKimlikNo, Ad, Soyad, DogumTarihi, VeliID)
+    SELECT OgrenciID, TcKimlikNo, Ad, Soyad, DogumTarihi, VeliID FROM deleted;
+END
+GO
+
+CREATE TRIGGER trg_TahsilatTutarKontrol ON Tahsilatlar
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM inserted WHERE OdenenTutar <= 0)
+    BEGIN
+        RAISERROR(N'Tahsilat tutarı 0''dan büyük olmalıdır!', 16, 1);
+        RETURN;
+    END
+
+    INSERT INTO Tahsilatlar (KayitID, OdenenTutar, OdemeTarihi)
+    SELECT KayitID, OdenenTutar, OdemeTarihi FROM inserted;
+END
+GO
+
+CREATE TRIGGER trg_TahsilatBorcKontrol ON Tahsilatlar
+FOR INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT k.KayitID
+               FROM Kayitlar k
+               INNER JOIN Tahsilatlar t ON k.KayitID = t.KayitID
+               WHERE k.KayitID IN (SELECT KayitID FROM inserted)
+               GROUP BY k.KayitID, k.ToplamUcret
+               HAVING SUM(t.OdenenTutar) > k.ToplamUcret)
+    BEGIN
+        RAISERROR(N'Toplam ödeme kurs ücretini aşamaz!', 16, 1);
+        ROLLBACK TRANSACTION;
+    END
+END
+GO
+
+--STORED PROCEDURELER
+CREATE PROCEDURE sp_BorcluOgrenciler
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT o.TcKimlikNo, o.Ad + ' ' + o.Soyad AS OgrenciAdSoyad, s.SinifAdi, k.ToplamUcret,
+           ISNULL(SUM(t.OdenenTutar), 0) AS OdenenToplam,
+           k.ToplamUcret - ISNULL(SUM(t.OdenenTutar), 0) AS KalanBorc
+    FROM Kayitlar k
+    INNER JOIN Ogrenciler o ON k.OgrenciID = o.OgrenciID
+    INNER JOIN Siniflar s ON k.SinifID = s.SinifID
+    LEFT JOIN Tahsilatlar t ON k.KayitID = t.KayitID
+    GROUP BY k.KayitID, o.TcKimlikNo, o.Ad, o.Soyad, s.SinifAdi, k.ToplamUcret
+    HAVING k.ToplamUcret - ISNULL(SUM(t.OdenenTutar), 0) > 0
+    ORDER BY KalanBorc DESC;
+END
+GO
+
+CREATE PROCEDURE sp_SinifDolulukRaporu
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT s.SinifAdi, s.Kapasite, COUNT(k.KayitID) AS KayitliOgrenci,
+           s.Kapasite - COUNT(k.KayitID) AS BosKontenjan
+    FROM Siniflar s
+    LEFT JOIN Kayitlar k ON s.SinifID = k.SinifID
+    GROUP BY s.SinifID, s.SinifAdi, s.Kapasite
+    ORDER BY s.SinifAdi;
+END
+GO

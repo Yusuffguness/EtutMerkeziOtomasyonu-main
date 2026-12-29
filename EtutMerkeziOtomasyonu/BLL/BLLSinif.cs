@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using EtutMerkeziOtomasyonu.DAL;
 using EtutMerkeziOtomasyonu.Entity;
 
@@ -81,6 +82,11 @@ namespace EtutMerkeziOtomasyonu.BLL
 
             int sonuc = DALSinif.SinifSil(sinifId);
             return sonuc > 0 ? "" : "Sınıf silinirken bir hata oluştu!";
+        }
+
+        public static DataTable SinifDolulukRaporu()
+        {
+            return DALSinif.SinifDolulukRaporu();
         }
     }
 }

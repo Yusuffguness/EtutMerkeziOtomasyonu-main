@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using EtutMerkeziOtomasyonu.DAL;
 using EtutMerkeziOtomasyonu.Entity;
 
@@ -61,6 +62,11 @@ namespace EtutMerkeziOtomasyonu.BLL
 
             int sonuc = DALKayit.KayitSil(kayitId);
             return sonuc > 0 ? "" : "Kayıt silinirken bir hata oluştu!";
+        }
+
+        public static DataTable BorcluOgrenciler()
+        {
+            return DALKayit.BorcluOgrenciler();
         }
     }
 }

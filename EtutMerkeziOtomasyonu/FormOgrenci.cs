@@ -9,6 +9,7 @@ namespace EtutMerkeziOtomasyonu
     public partial class FormOgrenci : Form
     {
         public EntityKullanici aktifKullanici;
+        private List<EntityOgrenci> ogrenciler = new List<EntityOgrenci>();
 
         public FormOgrenci()
         {
@@ -28,9 +29,15 @@ namespace EtutMerkeziOtomasyonu
 
         private void OgrencileriYukle()
         {
-            List<EntityOgrenci> ogrenciler = BLLOgrenci.OgrenciListesi();
+            ogrenciler = BLLOgrenci.OgrenciListesi();
+            OgrencileriListele();
+        }
+
+        private void OgrencileriListele()
+        {
+            string aranan = txtAra.Text.Trim();
             dgvOgrenciler.DataSource = null;
-            dgvOgrenciler.DataSource = ogrenciler;
+            dgvOgrenciler.DataSource = ogrenciler.FindAll(o => o.AdSoyad.IndexOf(aranan, StringComparison.CurrentCultureIgnoreCase) >= 0);
 
             if (dgvOgrenciler.Columns.Count > 0)
             {
@@ -45,6 +52,11 @@ namespace EtutMerkeziOtomasyonu
                 dgvOgrenciler.Columns["VeliAdSoyad"].HeaderText = "Veli Bilgisi";
                 dgvOgrenciler.Columns["VeliTelefon"].HeaderText = "Veli Telefonu";
             }
+        }
+
+        private void txtAra_TextChanged(object sender, EventArgs e)
+        {
+            OgrencileriListele();
         }
 
         private void VelileriYukle()

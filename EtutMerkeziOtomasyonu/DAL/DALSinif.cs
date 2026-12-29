@@ -114,5 +114,16 @@ namespace EtutMerkeziOtomasyonu.DAL
             Baglanti.bgl.Close();
             return sonuc;
         }
+
+        public static DataTable SinifDolulukRaporu()
+        {
+            SqlCommand komut = new SqlCommand("sp_SinifDolulukRaporu", Baglanti.bgl);
+            komut.CommandType = CommandType.StoredProcedure;
+
+            DataTable tablo = new DataTable();
+            SqlDataAdapter da = new SqlDataAdapter(komut);
+            da.Fill(tablo);
+            return tablo;
+        }
     }
 }

@@ -48,6 +48,13 @@ namespace EtutMerkeziOtomasyonu
             frm.ShowDialog();
         }
 
+        // 4. Buton: Rapor Ekranı
+        private void btnRapor_Click(object sender, EventArgs e)
+        {
+            FormRapor frm = new FormRapor();
+            frm.ShowDialog();
+        }
+
         private void btnCikis_Click(object sender, EventArgs e)
         {
             // Güvenli çıkış yapıp tekrar giriş ekranına dönme

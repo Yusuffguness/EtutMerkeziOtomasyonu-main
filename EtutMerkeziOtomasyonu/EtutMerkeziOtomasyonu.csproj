@@ -111,6 +111,12 @@
     <Compile Include="FormKayitTahsilat.Designer.cs">
       <DependentUpon>FormKayitTahsilat.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormRapor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormRapor.Designer.cs">
+      <DependentUpon>FormRapor.cs</DependentUpon>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">
