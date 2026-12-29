@@ -34,7 +34,7 @@
             this.lblVeliAd.AutoSize = true;
             this.lblVeliAd.Location = new System.Drawing.Point(25, 25);
             this.lblVeliAd.Name = "lblVeliAd";
-            this.lblVeliAd.Size = new System.Drawing.Size(51, 15);
+            this.lblVeliAd.Size = new System.Drawing.Size(63, 20);
             this.lblVeliAd.TabIndex = 0;
             this.lblVeliAd.Text = "Veli Adı:";
             // 
@@ -42,7 +42,7 @@
             // 
             this.txtVeliAd.Location = new System.Drawing.Point(115, 22);
             this.txtVeliAd.Name = "txtVeliAd";
-            this.txtVeliAd.Size = new System.Drawing.Size(200, 23);
+            this.txtVeliAd.Size = new System.Drawing.Size(200, 27);
             this.txtVeliAd.TabIndex = 1;
             // 
             // lblVeliSoyad
@@ -50,7 +50,7 @@
             this.lblVeliSoyad.AutoSize = true;
             this.lblVeliSoyad.Location = new System.Drawing.Point(25, 65);
             this.lblVeliSoyad.Name = "lblVeliSoyad";
-            this.lblVeliSoyad.Size = new System.Drawing.Size(69, 15);
+            this.lblVeliSoyad.Size = new System.Drawing.Size(85, 20);
             this.lblVeliSoyad.TabIndex = 2;
             this.lblVeliSoyad.Text = "Veli Soyadı:";
             // 
@@ -58,7 +58,7 @@
             // 
             this.txtVeliSoyad.Location = new System.Drawing.Point(115, 62);
             this.txtVeliSoyad.Name = "txtVeliSoyad";
-            this.txtVeliSoyad.Size = new System.Drawing.Size(200, 23);
+            this.txtVeliSoyad.Size = new System.Drawing.Size(200, 27);
             this.txtVeliSoyad.TabIndex = 3;
             // 
             // lblVeliTelefon
@@ -66,7 +66,7 @@
             this.lblVeliTelefon.AutoSize = true;
             this.lblVeliTelefon.Location = new System.Drawing.Point(25, 105);
             this.lblVeliTelefon.Name = "lblVeliTelefon";
-            this.lblVeliTelefon.Size = new System.Drawing.Size(48, 15);
+            this.lblVeliTelefon.Size = new System.Drawing.Size(61, 20);
             this.lblVeliTelefon.TabIndex = 4;
             this.lblVeliTelefon.Text = "Telefon:";
             // 
@@ -75,7 +75,7 @@
             this.txtVeliTelefon.Location = new System.Drawing.Point(115, 102);
             this.txtVeliTelefon.MaxLength = 11;
             this.txtVeliTelefon.Name = "txtVeliTelefon";
-            this.txtVeliTelefon.Size = new System.Drawing.Size(200, 23);
+            this.txtVeliTelefon.Size = new System.Drawing.Size(200, 27);
             this.txtVeliTelefon.TabIndex = 5;
             // 
             // lblVeliYakinlik
@@ -83,7 +83,7 @@
             this.lblVeliYakinlik.AutoSize = true;
             this.lblVeliYakinlik.Location = new System.Drawing.Point(25, 145);
             this.lblVeliYakinlik.Name = "lblVeliYakinlik";
-            this.lblVeliYakinlik.Size = new System.Drawing.Size(51, 15);
+            this.lblVeliYakinlik.Size = new System.Drawing.Size(61, 20);
             this.lblVeliYakinlik.TabIndex = 6;
             this.lblVeliYakinlik.Text = "Yakınlık:";
             // 
@@ -100,7 +100,7 @@
             "Diğer"});
             this.cmbYakinlik.Location = new System.Drawing.Point(115, 142);
             this.cmbYakinlik.Name = "cmbYakinlik";
-            this.cmbYakinlik.Size = new System.Drawing.Size(200, 23);
+            this.cmbYakinlik.Size = new System.Drawing.Size(200, 28);
             this.cmbYakinlik.TabIndex = 7;
             // 
             // btnVeliKaydet
@@ -127,7 +127,7 @@
             // 
             // FormVeliEkle
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(350, 240);
             this.Controls.Add(this.btnVeliIptal);

@@ -10,8 +10,8 @@ C# Windows Forms (.NET Framework 4.7.2) ve Microsoft SQL Server (DershaneDB) kul
 
 ## Kurulum (Nasıl Çalıştırılır?)
 1. `EtutMerkeziOtomasyonu.sln` dosyasını **Visual Studio** ile açıp **F5** ile çalıştırın (veya doğrudan `BASLAT.bat` dosyasına tıklayın).
-2. Program açılışta bilgisayardaki SQL Server'ı otomatik bulur; `DershaneDB` yoksa `SQLkodlarım.sql` dosyasından kendisi oluşturur.
-3. İsterseniz `SQLkodlarım.sql` dosyasını SSMS üzerinden elle de çalıştırabilirsiniz.
+2. Program, uzak MSSQL sunucusundaki `db90644` veritabanına bağlanır; bağlantı bilgisi `App.config` içindeki `DershaneDBConnection` kaydından okunur. İnternet bağlantısı gerekir, yerel SQL Server gerekmez.
+3. Yalnızca ilk kurulumda `SQLkodlarım.sql` dosyası, sunucu panelindeki **Import SQL** özelliği veya SSMS ile uzak veritabanına yüklenir.
 
 ## Hazır Giriş Bilgileri
 | Rol | Kullanıcı Adı | Şifre |

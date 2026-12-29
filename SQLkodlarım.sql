@@ -1,7 +1,3 @@
-CREATE DATABASE DershaneDB;
-GO
-USE DershaneDB;
-GO
 
 --KULLANICILAR TABLOSU
 CREATE TABLE Kullanicilar(

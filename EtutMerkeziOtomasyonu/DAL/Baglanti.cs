@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Windows.Forms;
 
@@ -8,7 +9,7 @@ namespace EtutMerkeziOtomasyonu.DAL
     {
         // Ortak SQL Server bağlantısı (MonsterASP)
         public static SqlConnection bgl = new SqlConnection(
-            "Server=db90644.public.databaseasp.net;Database=db90644;User Id=db90644;Password=12345678;Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True;Connection Timeout=10;");
+            ConfigurationManager.ConnectionStrings["DershaneDBConnection"].ConnectionString);
 
         // Açılışta veritabanı bağlantısını kontrol eder
         public static bool BaglantiKur()
