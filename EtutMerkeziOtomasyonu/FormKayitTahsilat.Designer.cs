@@ -210,7 +210,7 @@
             this.btnGecmis.Name = "btnGecmis";
             this.btnGecmis.Size = new System.Drawing.Size(137, 36);
             this.btnGecmis.TabIndex = 7;
-            this.btnGecmis.Text = "Ödeme Geçmişi";
+            this.btnGecmis.Text = "Ödeme Geçmişi / Sil";
             this.btnGecmis.UseVisualStyleBackColor = false;
             this.btnGecmis.Click += new System.EventHandler(this.btnGecmis_Click);
             // 

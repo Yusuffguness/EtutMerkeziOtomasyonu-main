@@ -16,7 +16,9 @@ namespace EtutMerkeziOtomasyonu.BLL
         // Öğretmen Ekleme ve Kurallar
         public static int OgretmenEkle(EntityOgretmen p, out string hataMesaji)
         {
-            hataMesaji = "";
+            hataMesaji = BLLYetki.YetkiHatasi("Ogretmenler", YetkiIslem.Ekleme);
+            if (hataMesaji != "") return 0;
+
             if (string.IsNullOrWhiteSpace(p.Ad) || string.IsNullOrWhiteSpace(p.Soyad))
             {
                 hataMesaji = "Öğretmen adı ve soyadı boş bırakılamaz!";

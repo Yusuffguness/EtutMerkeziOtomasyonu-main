@@ -7,20 +7,25 @@ namespace EtutMerkeziOtomasyonu
 {
     public partial class FormSinif : Form
     {
-        // Ana menüden gelen aktif oturum kullanıcısı
-        public EntityKullanici aktifKullanici;
-
-        public FormSinif(EntityKullanici kullanici)
+        public FormSinif()
         {
             InitializeComponent();
-            aktifKullanici = kullanici;
         }
 
         private void FormSinif_Load(object sender, EventArgs e)
         {
+            YetkileriUygula();
             Listele();
             OgretmenleriDoldur();
             FormuTemizle();
+        }
+
+        private void YetkileriUygula()
+        {
+            btnEkle.Enabled = BLLYetki.YetkiVarMi("Siniflar", YetkiIslem.Ekleme);
+            btnGuncelle.Enabled = BLLYetki.YetkiVarMi("Siniflar", YetkiIslem.Guncelleme);
+            btnSil.Enabled = BLLYetki.YetkiVarMi("Siniflar", YetkiIslem.Silme);
+            btnYeniOgretmen.Enabled = BLLYetki.YetkiVarMi("Ogretmenler", YetkiIslem.Ekleme);
         }
 
         // 1. Sınıfları Listeleme ve Tablo Başlıklarını Düzenleme
@@ -154,9 +159,7 @@ namespace EtutMerkeziOtomasyonu
             if (onay == DialogResult.Yes)
             {
                 int id = int.Parse(txtSinifId.Text);
-                string rol = aktifKullanici != null ? aktifKullanici.Rol : "Sekreter";
-
-                string hata = BLLSinif.SinifSil(id, rol);
+                string hata = BLLSinif.SinifSil(id);
                 if (string.IsNullOrEmpty(hata))
                 {
                     MessageBox.Show("Sınıf kaydı başarıyla silindi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);

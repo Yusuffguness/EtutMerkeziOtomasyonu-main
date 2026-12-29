@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using EtutMerkeziOtomasyonu.DAL;
 using EtutMerkeziOtomasyonu.Entity;
 
@@ -17,6 +18,9 @@ namespace EtutMerkeziOtomasyonu.BLL
         // 2. Yeni Tahsilat Ekleme ve İş Kuralı 3 (Borç Kontrolü)
         public static string TahsilatEkle(EntityTahsilat p)
         {
+            string yetkiHatasi = BLLYetki.YetkiHatasi("Tahsilatlar", YetkiIslem.Ekleme);
+            if (yetkiHatasi != "") return yetkiHatasi;
+
             if (p.KayitID <= 0)
             {
                 return "Lütfen ödeme yapılacak öğrenci kaydını seçiniz!";
@@ -48,15 +52,18 @@ namespace EtutMerkeziOtomasyonu.BLL
         }
 
         // 3. Tahsilat Silme / İptal Etme
-        public static string TahsilatSil(int tahsilatId, string rol)
+        public static string TahsilatSil(int tahsilatId)
         {
-            if (rol != "Yonetici")
-            {
-                return "Tahsilat silme / iptal yetkisi sadece 'Yönetici' rolündeki kullanıcılara aittir!";
-            }
+            string yetkiHatasi = BLLYetki.YetkiHatasi("Tahsilatlar", YetkiIslem.Silme);
+            if (yetkiHatasi != "") return yetkiHatasi;
 
             int sonuc = DALTahsilat.TahsilatSil(tahsilatId);
             return sonuc > 0 ? "" : "Tahsilat kaydı silinirken bir hata oluştu!";
+        }
+
+        public static DataTable TahsilatOzeti(DateTime? baslangic, DateTime? bitis)
+        {
+            return DALTahsilat.TahsilatOzeti(baslangic, bitis);
         }
     }
 }

@@ -14,6 +14,9 @@ namespace EtutMerkeziOtomasyonu.BLL
 
         public static int VeliEkle(EntityVeli p, out string hata)
         {
+            hata = BLLYetki.YetkiHatasi("Veliler", YetkiIslem.Ekleme);
+            if (hata != "") return -1;
+
             // İş Kuralları Denetimi
             if (string.IsNullOrWhiteSpace(p.Ad) || string.IsNullOrWhiteSpace(p.Soyad))
             {

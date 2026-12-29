@@ -17,6 +17,9 @@ namespace EtutMerkeziOtomasyonu.BLL
         // 2. Yeni Kurs Kaydı Ekleme ve İş Kuralları
         public static string KayitEkle(EntityKayit p)
         {
+            string yetkiHatasi = BLLYetki.YetkiHatasi("Kayitlar", YetkiIslem.Ekleme);
+            if (yetkiHatasi != "") return yetkiHatasi;
+
             if (p.OgrenciID <= 0)
             {
                 return "Lütfen kaydedilecek öğrenciyi seçiniz!";
@@ -53,12 +56,10 @@ namespace EtutMerkeziOtomasyonu.BLL
         }
 
         // 3. Kurs Kaydını Silme
-        public static string KayitSil(int kayitId, string rol)
+        public static string KayitSil(int kayitId)
         {
-            if (rol != "Yonetici")
-            {
-                return "Kayıt silme yetkisi sadece 'Yönetici' rolündeki kullanıcılara aittir!";
-            }
+            string yetkiHatasi = BLLYetki.YetkiHatasi("Kayitlar", YetkiIslem.Silme);
+            if (yetkiHatasi != "") return yetkiHatasi;
 
             int sonuc = DALKayit.KayitSil(kayitId);
             return sonuc > 0 ? "" : "Kayıt silinirken bir hata oluştu!";

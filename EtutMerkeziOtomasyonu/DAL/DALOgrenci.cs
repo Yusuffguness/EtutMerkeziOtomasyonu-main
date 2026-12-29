@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using EtutMerkeziOtomasyonu.Entity;
 
@@ -10,14 +11,27 @@ namespace EtutMerkeziOtomasyonu.DAL
         // 1. Öğrencileri Velileriyle Birlikte (INNER JOIN ile) Listeleme
         public static List<EntityOgrenci> OgrenciListesi()
         {
-            List<EntityOgrenci> liste = new List<EntityOgrenci>();
             string sql = @"SELECT o.OgrenciID, o.TcKimlikNo, o.Ad, o.Soyad, o.DogumTarihi, o.VeliID,
                                   (v.Ad + ' ' + v.Soyad) AS VeliAdSoyad, v.Telefon AS VeliTelefon
                            FROM Ogrenciler o
                            INNER JOIN Veliler v ON o.VeliID = v.VeliID
                            ORDER BY o.OgrenciID ASC";
 
-            SqlCommand komut = new SqlCommand(sql, Baglanti.bgl);
+            return OgrencileriOku(new SqlCommand(sql, Baglanti.bgl));
+        }
+
+        // 1.2 Ad, Soyad veya TC'ye Göre Arama (Stored Procedure)
+        public static List<EntityOgrenci> OgrenciAra(string aramaMetni)
+        {
+            SqlCommand komut = new SqlCommand("sp_OgrenciAra", Baglanti.bgl);
+            komut.CommandType = CommandType.StoredProcedure;
+            komut.Parameters.Add("@AramaMetni", SqlDbType.NVarChar, 50).Value = aramaMetni;
+            return OgrencileriOku(komut);
+        }
+
+        private static List<EntityOgrenci> OgrencileriOku(SqlCommand komut)
+        {
+            List<EntityOgrenci> liste = new List<EntityOgrenci>();
 
             if (Baglanti.bgl.State == System.Data.ConnectionState.Closed)
                 Baglanti.bgl.Open();
@@ -116,6 +130,17 @@ namespace EtutMerkeziOtomasyonu.DAL
             int sonuc = komut.ExecuteNonQuery();
             Baglanti.bgl.Close();
             return sonuc;
+        }
+
+        public static DataTable SilinmisOgrenciler()
+        {
+            SqlCommand komut = new SqlCommand("sp_SilinmisOgrenciler", Baglanti.bgl);
+            komut.CommandType = CommandType.StoredProcedure;
+
+            DataTable tablo = new DataTable();
+            SqlDataAdapter da = new SqlDataAdapter(komut);
+            da.Fill(tablo);
+            return tablo;
         }
     }
 }

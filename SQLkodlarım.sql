@@ -196,3 +196,87 @@ BEGIN
     ORDER BY s.SinifAdi;
 END
 GO
+
+--KULLANICI YETKİLERİ TABLOSU (Kullanıcı bazlı tablo yetkileri)
+CREATE TABLE KullaniciYetkileri (
+    YetkiID INT IDENTITY(1,1) PRIMARY KEY,
+    KullaniciID INT NOT NULL,
+    TabloAdi NVARCHAR(50) NOT NULL,
+    Okuma BIT NOT NULL DEFAULT 1,
+    Ekleme BIT NOT NULL DEFAULT 0,
+    Guncelleme BIT NOT NULL DEFAULT 0,
+    Silme BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Yetki_Kullanici FOREIGN KEY (KullaniciID) 
+        REFERENCES Kullanicilar(KullaniciID) ON DELETE CASCADE,
+    CONSTRAINT UQ_Yetki_KullaniciTablo UNIQUE (KullaniciID, TabloAdi)
+);
+GO
+
+--BAŞLANGIÇ YETKİLERİ (admin: tüm yetkiler, sekreter: silme hariç tüm yetkiler)
+INSERT INTO KullaniciYetkileri (KullaniciID, TabloAdi, Okuma, Ekleme, Guncelleme, Silme)
+SELECT k.KullaniciID, t.TabloAdi, 1, 1, 1, CASE WHEN k.Rol = 'Yonetici' THEN 1 ELSE 0 END
+FROM Kullanicilar k
+CROSS JOIN (VALUES (N'Ogrenciler'), (N'Veliler'), (N'Siniflar'), (N'Ogretmenler'), (N'Kayitlar'), (N'Tahsilatlar')) t(TabloAdi)
+WHERE k.KullaniciAdi IN ('admin', 'sekreter');
+GO
+
+--Ad, soyad veya TC'ye göre öğrenci arama (boş metin tüm öğrencileri getirir)
+--Ad/Soyad araması IX_Ogrenciler_AdSoyad, TC araması TcKimlikNo UNIQUE indeksi üzerinden yapılır
+CREATE PROCEDURE sp_OgrenciAra
+    @AramaMetni NVARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    --LIKE özel karakterleri (%, _, [) normal harf gibi aransın
+    DECLARE @Aranan NVARCHAR(150) = REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(ISNULL(@AramaMetni, ''))), '[', '[[]'), '%', '[%]'), '_', '[_]');
+    DECLARE @ArananTc VARCHAR(151) = @Aranan + '%';
+    DECLARE @Bulunan TABLE (OgrenciID INT PRIMARY KEY);
+
+    INSERT INTO @Bulunan (OgrenciID)
+    SELECT OgrenciID FROM Ogrenciler WITH (INDEX(IX_Ogrenciler_AdSoyad))
+    WHERE (Ad + ' ' + Soyad) COLLATE Turkish_CI_AS LIKE '%' + @Aranan + '%'
+    UNION
+    SELECT OgrenciID FROM Ogrenciler
+    WHERE TcKimlikNo LIKE @ArananTc;
+
+    SELECT o.OgrenciID, o.TcKimlikNo, o.Ad, o.Soyad, o.DogumTarihi, o.VeliID,
+           v.Ad + ' ' + v.Soyad AS VeliAdSoyad, v.Telefon AS VeliTelefon
+    FROM @Bulunan b
+    INNER JOIN Ogrenciler o ON b.OgrenciID = o.OgrenciID
+    INNER JOIN Veliler v ON o.VeliID = v.VeliID
+    ORDER BY o.OgrenciID;
+END
+GO
+
+--Silinmiş öğrencileri en son silinenden başlayarak listeler
+CREATE PROCEDURE sp_SilinmisOgrenciler
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT OgrenciID, TcKimlikNo, Ad, Soyad, DogumTarihi, SilinmeTarihi
+    FROM SilinmisOgrenciler
+    ORDER BY SilinmeTarihi DESC, SilinmisID DESC;
+END
+GO
+
+--Tarih aralığına göre tahsilat özeti (NULL verilen tarih sınır olarak kullanılmaz)
+CREATE PROCEDURE sp_TahsilatOzeti
+    @BaslangicTarihi DATE = NULL,
+    @BitisTarihi DATE = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT o.Ad + ' ' + o.Soyad AS OgrenciAdSoyad, s.SinifAdi,
+           COUNT(t.TahsilatID) AS OdemeSayisi,
+           SUM(t.OdenenTutar) AS ToplamTahsilat,
+           MAX(t.OdemeTarihi) AS SonOdemeTarihi
+    FROM Tahsilatlar t
+    INNER JOIN Kayitlar k ON t.KayitID = k.KayitID
+    INNER JOIN Ogrenciler o ON k.OgrenciID = o.OgrenciID
+    INNER JOIN Siniflar s ON k.SinifID = s.SinifID
+    WHERE (@BaslangicTarihi IS NULL OR t.OdemeTarihi >= @BaslangicTarihi)
+      AND (@BitisTarihi IS NULL OR t.OdemeTarihi <= @BitisTarihi)
+    GROUP BY k.KayitID, o.Ad, o.Soyad, s.SinifAdi
+    ORDER BY ToplamTahsilat DESC;
+END
+GO

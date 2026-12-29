@@ -39,6 +39,10 @@
             this.lblBaslik = new System.Windows.Forms.Label();
             this.lblAra = new System.Windows.Forms.Label();
             this.txtAra = new System.Windows.Forms.TextBox();
+            this.btnCsvDisa = new System.Windows.Forms.Button();
+            this.btnCsvIce = new System.Windows.Forms.Button();
+            this.components = new System.ComponentModel.Container();
+            this.tmrAra = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.dgvOgrenciler)).BeginInit();
             this.grpBilgiler.SuspendLayout();
             this.SuspendLayout();
@@ -60,6 +64,8 @@
             // 
             // grpBilgiler
             // 
+            this.grpBilgiler.Controls.Add(this.btnCsvDisa);
+            this.grpBilgiler.Controls.Add(this.btnCsvIce);
             this.grpBilgiler.Controls.Add(this.txtOgrenciId);
             this.grpBilgiler.Controls.Add(this.lblId);
             this.grpBilgiler.Controls.Add(this.btnTemizle);
@@ -84,6 +90,33 @@
             this.grpBilgiler.TabIndex = 1;
             this.grpBilgiler.TabStop = false;
             this.grpBilgiler.Text = "Öğrenci & Veli Bilgileri";
+            // 
+            // btnCsvDisa
+            // 
+            this.btnCsvDisa.BackColor = System.Drawing.Color.Khaki;
+            this.btnCsvDisa.Location = new System.Drawing.Point(18, 370);
+            this.btnCsvDisa.Name = "btnCsvDisa";
+            this.btnCsvDisa.Size = new System.Drawing.Size(135, 35);
+            this.btnCsvDisa.TabIndex = 17;
+            this.btnCsvDisa.Text = "CSV Dışa Aktar";
+            this.btnCsvDisa.UseVisualStyleBackColor = false;
+            this.btnCsvDisa.Click += new System.EventHandler(this.btnCsvDisa_Click);
+            // 
+            // btnCsvIce
+            // 
+            this.btnCsvIce.BackColor = System.Drawing.Color.Plum;
+            this.btnCsvIce.Location = new System.Drawing.Point(165, 370);
+            this.btnCsvIce.Name = "btnCsvIce";
+            this.btnCsvIce.Size = new System.Drawing.Size(135, 35);
+            this.btnCsvIce.TabIndex = 18;
+            this.btnCsvIce.Text = "CSV İçe Aktar";
+            this.btnCsvIce.UseVisualStyleBackColor = false;
+            this.btnCsvIce.Click += new System.EventHandler(this.btnCsvIce_Click);
+            // 
+            // tmrAra
+            // 
+            this.tmrAra.Interval = 300;
+            this.tmrAra.Tick += new System.EventHandler(this.tmrAra_Tick);
             // 
             // txtOgrenciId
             // 
@@ -255,16 +288,17 @@
             // 
             this.lblAra.AutoSize = true;
             this.lblAra.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.lblAra.Location = new System.Drawing.Point(375, 23);
+            this.lblAra.Location = new System.Drawing.Point(360, 23);
             this.lblAra.Name = "lblAra";
             this.lblAra.Size = new System.Drawing.Size(80, 15);
             this.lblAra.TabIndex = 3;
-            this.lblAra.Text = "Ad/Soyad Ara:";
+            this.lblAra.Text = "Ad/Soyad/TC Ara:";
             // 
             // txtAra
             // 
             this.txtAra.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.txtAra.Location = new System.Drawing.Point(467, 20);
+            this.txtAra.MaxLength = 50;
             this.txtAra.Name = "txtAra";
             this.txtAra.Size = new System.Drawing.Size(185, 23);
             this.txtAra.TabIndex = 4;
@@ -316,6 +350,9 @@
         private System.Windows.Forms.Label lblBaslik;
         private System.Windows.Forms.Label lblAra;
         private System.Windows.Forms.TextBox txtAra;
+        private System.Windows.Forms.Timer tmrAra;
+        private System.Windows.Forms.Button btnCsvDisa;
+        private System.Windows.Forms.Button btnCsvIce;
         private System.Windows.Forms.TextBox txtOgrenciId;
         private System.Windows.Forms.Label lblId;
     }

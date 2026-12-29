@@ -39,6 +39,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
@@ -54,6 +55,7 @@
     <Compile Include="Entity\EntitySinif.cs" />
     <Compile Include="Entity\EntityTahsilat.cs" />
     <Compile Include="Entity\EntityVeli.cs" />
+    <Compile Include="Entity\EntityYetki.cs" />
     <Compile Include="DAL\Baglanti.cs" />
     <Compile Include="DAL\DALKayit.cs" />
     <Compile Include="DAL\DALKullanici.cs" />
@@ -62,6 +64,8 @@
     <Compile Include="DAL\DALSinif.cs" />
     <Compile Include="DAL\DALTahsilat.cs" />
     <Compile Include="DAL\DALVeli.cs" />
+    <Compile Include="DAL\DALYedek.cs" />
+    <Compile Include="DAL\DALYetki.cs" />
     <Compile Include="BLL\BLLKayit.cs" />
     <Compile Include="BLL\BLLKullanici.cs" />
     <Compile Include="BLL\BLLOgrenci.cs" />
@@ -69,6 +73,9 @@
     <Compile Include="BLL\BLLSinif.cs" />
     <Compile Include="BLL\BLLTahsilat.cs" />
     <Compile Include="BLL\BLLVeli.cs" />
+    <Compile Include="BLL\BLLYedek.cs" />
+    <Compile Include="BLL\BLLYetki.cs" />
+    <Compile Include="DisaAktar.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -116,6 +123,18 @@
     </Compile>
     <Compile Include="FormRapor.Designer.cs">
       <DependentUpon>FormRapor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormKullaniciYonetim.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormKullaniciYonetim.Designer.cs">
+      <DependentUpon>FormKullaniciYonetim.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormTahsilatGecmisi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormTahsilatGecmisi.Designer.cs">
+      <DependentUpon>FormTahsilatGecmisi.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

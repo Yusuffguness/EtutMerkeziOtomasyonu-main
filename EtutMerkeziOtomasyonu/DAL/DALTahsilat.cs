@@ -86,6 +86,20 @@ namespace EtutMerkeziOtomasyonu.DAL
             return sonuc;
         }
 
+        // Tarih Aralığına Göre Tahsilat Özeti (null tarih sınır koymaz)
+        public static DataTable TahsilatOzeti(DateTime? baslangic, DateTime? bitis)
+        {
+            SqlCommand komut = new SqlCommand("sp_TahsilatOzeti", Baglanti.bgl);
+            komut.CommandType = CommandType.StoredProcedure;
+            komut.Parameters.Add("@BaslangicTarihi", SqlDbType.Date).Value = (object)baslangic ?? DBNull.Value;
+            komut.Parameters.Add("@BitisTarihi", SqlDbType.Date).Value = (object)bitis ?? DBNull.Value;
+
+            DataTable tablo = new DataTable();
+            SqlDataAdapter da = new SqlDataAdapter(komut);
+            da.Fill(tablo);
+            return tablo;
+        }
+
         // 5. Tahsilat İptali / Silme
         public static int TahsilatSil(int tahsilatId)
         {

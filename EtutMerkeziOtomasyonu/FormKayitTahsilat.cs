@@ -8,9 +8,6 @@ namespace EtutMerkeziOtomasyonu
 {
     public partial class FormKayitTahsilat : Form
     {
-        // Oturum açan kullanıcı
-        public EntityKullanici aktifKullanici;
-
         // Tablodan seçilen kaydın ID'si ve kalan borcu
         private int secilenKayitId = 0;
         private decimal secilenKalanBorc = 0;
@@ -20,17 +17,21 @@ namespace EtutMerkeziOtomasyonu
             InitializeComponent();
         }
 
-        public FormKayitTahsilat(EntityKullanici kullanici) : this()
-        {
-            aktifKullanici = kullanici;
-        }
-
         private void FormKayitTahsilat_Load(object sender, EventArgs e)
         {
+            YetkileriUygula();
             KayitlariListele();
             OgrencileriDoldur();
             SiniflariDoldur();
             FormuTemizle();
+        }
+
+        private void YetkileriUygula()
+        {
+            btnKayitEkle.Enabled = BLLYetki.YetkiVarMi("Kayitlar", YetkiIslem.Ekleme);
+            btnKayitSil.Enabled = BLLYetki.YetkiVarMi("Kayitlar", YetkiIslem.Silme);
+            btnTahsilatYap.Enabled = BLLYetki.YetkiVarMi("Tahsilatlar", YetkiIslem.Ekleme);
+            btnGecmis.Enabled = BLLYetki.YetkiVarMi("Tahsilatlar", YetkiIslem.Okuma);
         }
 
         // 1. Kurs Kayıtlarını, Ödenen Tutarları ve Kalan Borçları Listeleme
@@ -224,8 +225,7 @@ namespace EtutMerkeziOtomasyonu
             DialogResult onay = MessageBox.Show(lblSeciliOgrenci.Text + " kaydını silmek istediğinize emin misiniz?\n(Bu işlem bu kayda ait tüm ödeme geçmişini de silecektir!)", "Kayıt Silme", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (onay == DialogResult.Yes)
             {
-                string rol = aktifKullanici != null ? aktifKullanici.Rol : "Sekreter";
-                string hata = BLLKayit.KayitSil(secilenKayitId, rol);
+                string hata = BLLKayit.KayitSil(secilenKayitId);
                 if (string.IsNullOrEmpty(hata))
                 {
                     MessageBox.Show("Kurs kaydı başarıyla silindi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -239,7 +239,7 @@ namespace EtutMerkeziOtomasyonu
             }
         }
 
-        // 8. Ödeme Geçmişi Makbuzları Butonu
+        // 8. Ödeme Geçmişi Butonu (Tahsilat silme de bu ekranda yapılır)
         private void btnGecmis_Click(object sender, EventArgs e)
         {
             if (secilenKayitId <= 0)
@@ -248,26 +248,19 @@ namespace EtutMerkeziOtomasyonu
                 return;
             }
 
-            var liste = BLLTahsilat.TahsilatListesi(secilenKayitId);
-            if (liste == null || liste.Count == 0)
+            using (FormTahsilatGecmisi frm = new FormTahsilatGecmisi(secilenKayitId, lblSeciliOgrenci.Text))
             {
-                MessageBox.Show("Bu öğrenciye ait sistemde henüz bir ödeme makbuzu bulunmamaktadır.", "Ödeme Geçmişi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
+                frm.ShowDialog();
             }
 
-            string mesaj = "--- " + lblSeciliOgrenci.Text + " ÖDEME GEÇMİŞİ ---\n\n";
-            int sira = 1;
-            decimal toplamOdenen = 0;
-            foreach (var item in liste)
+            // Ödeme silinmiş olabilir: tabloyu ve kalan borcu yenile
+            KayitlariListele();
+            EntityKayit kayit = ((List<EntityKayit>)dgvKayitlar.DataSource).Find(k => k.KayitID == secilenKayitId);
+            if (kayit != null)
             {
-                mesaj += sira + ". Makbuz Tarihi: " + item.OdemeTarihi.ToString("dd.MM.yyyy HH:mm") + " | Tutar: " + item.OdenenTutar.ToString("C2") + "\n";
-                toplamOdenen += item.OdenenTutar;
-                sira++;
+                secilenKalanBorc = kayit.KalanBorc;
+                lblKalanBorc.Text = secilenKalanBorc.ToString("C2");
             }
-            mesaj += "\nToplam Yapılan Ödeme: " + toplamOdenen.ToString("C2");
-            mesaj += "\nKalan Borç: " + lblKalanBorc.Text;
-
-            MessageBox.Show(mesaj, "Tahsilat Geçmişi", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void FormuTemizle()

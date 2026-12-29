@@ -8,36 +8,31 @@ namespace EtutMerkeziOtomasyonu
 {
     public partial class FormOgrenci : Form
     {
-        public EntityKullanici aktifKullanici;
-        private List<EntityOgrenci> ogrenciler = new List<EntityOgrenci>();
-
         public FormOgrenci()
         {
             InitializeComponent();
         }
 
-        public FormOgrenci(EntityKullanici kullanici) : this()
-        {
-            aktifKullanici = kullanici;
-        }
-
         private void FormOgrenci_Load(object sender, EventArgs e)
         {
-            OgrencileriYukle();
+            YetkileriUygula();
+            OgrencileriListele();
             VelileriYukle();
         }
 
-        private void OgrencileriYukle()
+        private void YetkileriUygula()
         {
-            ogrenciler = BLLOgrenci.OgrenciListesi();
-            OgrencileriListele();
+            btnEkle.Enabled = BLLYetki.YetkiVarMi("Ogrenciler", YetkiIslem.Ekleme);
+            btnCsvIce.Enabled = btnEkle.Enabled;
+            btnGuncelle.Enabled = BLLYetki.YetkiVarMi("Ogrenciler", YetkiIslem.Guncelleme);
+            btnSil.Enabled = BLLYetki.YetkiVarMi("Ogrenciler", YetkiIslem.Silme);
+            btnYeniVeli.Enabled = BLLYetki.YetkiVarMi("Veliler", YetkiIslem.Ekleme);
         }
 
         private void OgrencileriListele()
         {
-            string aranan = txtAra.Text.Trim();
             dgvOgrenciler.DataSource = null;
-            dgvOgrenciler.DataSource = ogrenciler.FindAll(o => o.AdSoyad.IndexOf(aranan, StringComparison.CurrentCultureIgnoreCase) >= 0);
+            dgvOgrenciler.DataSource = BLLOgrenci.OgrenciAra(txtAra.Text.Trim());
 
             if (dgvOgrenciler.Columns.Count > 0)
             {
@@ -54,8 +49,16 @@ namespace EtutMerkeziOtomasyonu
             }
         }
 
+        // Her harfte sunucuya gitmemek için yazma durunca (300 ms) arama yapılır
         private void txtAra_TextChanged(object sender, EventArgs e)
         {
+            tmrAra.Stop();
+            tmrAra.Start();
+        }
+
+        private void tmrAra_Tick(object sender, EventArgs e)
+        {
+            tmrAra.Stop();
             OgrencileriListele();
         }
 
@@ -107,7 +110,7 @@ namespace EtutMerkeziOtomasyonu
             if (basarili)
             {
                 MessageBox.Show("Öğrenci kaydı başarıyla oluşturuldu!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                OgrencileriYukle();
+                OgrencileriListele();
                 FormuTemizle();
             }
             else
@@ -140,7 +143,7 @@ namespace EtutMerkeziOtomasyonu
             if (basarili)
             {
                 MessageBox.Show("Öğrenci bilgileri güncellendi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                OgrencileriYukle();
+                OgrencileriListele();
                 FormuTemizle();
             }
             else
@@ -167,15 +170,14 @@ namespace EtutMerkeziOtomasyonu
             if (onay == DialogResult.Yes)
             {
                 int id = int.Parse(txtOgrenciId.Text);
-                string rol = aktifKullanici != null ? aktifKullanici.Rol : "Sekreter";
 
                 string hataMesaji;
-                bool basarili = BLLOgrenci.OgrenciSil(id, rol, out hataMesaji);
+                bool basarili = BLLOgrenci.OgrenciSil(id, out hataMesaji);
 
                 if (basarili)
                 {
                     MessageBox.Show("Öğrenci ve ilgili tüm kayıtları başarıyla silindi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OgrencileriYukle();
+                    OgrencileriListele();
                     FormuTemizle();
                 }
                 else
@@ -188,6 +190,60 @@ namespace EtutMerkeziOtomasyonu
         private void btnTemizle_Click(object sender, EventArgs e)
         {
             FormuTemizle();
+        }
+
+        private void btnCsvDisa_Click(object sender, EventArgs e)
+        {
+            using (SaveFileDialog pencere = new SaveFileDialog())
+            {
+                pencere.Filter = "CSV (Excel) Dosyası|*.csv";
+                pencere.FileName = "Ogrenciler " + DateTime.Now.ToString("yyyy-MM-dd");
+                if (pencere.ShowDialog() != DialogResult.OK) return;
+
+                try
+                {
+                    int adet = BLLOgrenci.CsvDisaAktar(pencere.FileName);
+                    MessageBox.Show(adet + " öğrenci dosyaya aktarıldı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Dosya kaydedilemedi:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnCsvIce_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog pencere = new OpenFileDialog())
+            {
+                pencere.Filter = "CSV Dosyası|*.csv";
+                if (pencere.ShowDialog() != DialogResult.OK) return;
+
+                try
+                {
+                    Cursor = Cursors.WaitCursor;
+                    List<string> hatalar;
+                    int eklenen = BLLOgrenci.CsvIceAktar(pencere.FileName, out hatalar);
+
+                    string mesaj = "Eklenen: " + eklenen + "\nHatalı: " + hatalar.Count;
+                    if (hatalar.Count > 0)
+                        mesaj += "\n\n" + string.Join("\n", hatalar.GetRange(0, Math.Min(10, hatalar.Count)));
+                    if (hatalar.Count > 10)
+                        mesaj += "\n... ve " + (hatalar.Count - 10) + " hata daha";
+
+                    MessageBox.Show(mesaj, "CSV İçe Aktarma", MessageBoxButtons.OK, hatalar.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                    OgrencileriListele();
+                    VelileriYukle();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Dosya okunamadı:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    Cursor = Cursors.Default;
+                }
+            }
         }
 
         // Hızlı Veli Ekleme Butonu (+)
